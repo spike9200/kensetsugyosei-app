@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行政書士実務統合アプリ</title>
+<meta name="theme-color" content="#0052cc">
+
+<style>
+body { font-family:sans-serif; background:#f4f4f9; margin:0; padding:10px; }
+.container { background:#fff; padding:15px; border-radius:8px; }
+input,textarea,button { width:100%; margin:5px 0; padding:10px; }
+button { background:#0052cc; color:#fff; border:none; border-radius:5px; }
+.result { white-space:pre-wrap; padding:10px; margin-top:10px; border-left:5px solid #28a745; background:#f9f9f9; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>建設業 審査AI（大阪府特化）</h2>
+
+<div>①入力 → ②ボタン → ③コピー</div>
+
+<input id="companyName" placeholder="会社名">
+
+<input id="sales" type="number" placeholder="売上高">
+<input id="completedWork" type="number" placeholder="完成工事高">
+<input id="cost" type="number" placeholder="原価">
+<input id="totalProjectAmount" type="number" placeholder="工事経歴書合計">
+
+<button onclick="oneClick()">ワンボタン実行</button>
+<button onclick="downloadResult()">DL</button>
+<button onclick="copyResult()">コピー</button>
+
+<div id="result" class="result"></div>
+
+</div>
+
+<script>
+
+function audit(data){
+ let risk="A", reasons=[];
+
+ if(data.cost>data.sales){ risk="D"; reasons.push("原価＞売上"); }
+
+ if(data.completedWork>data.sales*1.1){
+  risk="D"; reasons.push("完成工事高＞売上");
+ }
+
+ if(data.totalProjectAmount>data.sales*1.2){
+  risk="D"; reasons.push("工事経歴書過大");
+ }
+
+ return {risk,reasons};
+}
+
+function generateText(a,data){
+ let t="判定:"+a.risk+"\n";
+
+ if(a.reasons.length){
+  t+="理由:\n";
+  a.reasons.forEach(r=>t+="・"+r+"\n");
+ }
+
+ t+="\n【大阪府提出用】\n";
+ t+="会社:"+data.companyName+"\n";
+ t+="売上:"+data.sales+"\n";
+ t+="完成:"+data.completedWork+"\n";
+
+ return t;
+}
+
+function oneClick(){
+ let data={
+  companyName:companyName.value,
+  sales:+sales.value,
+  completedWork:+completedWork.value,
+  cost:+cost.value,
+  totalProjectAmount:+totalProjectAmount.value
+ };
+
+ let a=audit(data);
+ let text=generateText(a,data);
+
+ result.innerText=text;
+
+ if(a.risk!=="D"){ navigator.clipboard.writeText(text); }
+}
+
+function downloadResult(){
+ let blob=new Blob([result.innerText]);
+ let a=document.createElement("a");
+ a.href=URL.createObjectURL(blob);
+ a.download="result.txt";
+ a.click();
+}
+
+function copyResult(){
+ navigator.clipboard.writeText(result.innerText);
+}
+
+</script>
+
+</body>
+</html>
